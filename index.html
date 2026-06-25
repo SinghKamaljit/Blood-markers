@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>CBC Report · Blood Lab Complete</title>
+  <meta name="theme-color" content="#0b0c2a">
+  <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Baloo 2', cursive;
+      background: #0b0c2a;
+      color: #f0f4ff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Starfield background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.55) 0%, transparent 100%),
+        radial-gradient(1px 1px at 28% 42%, rgba(255,255,255,0.35) 0%, transparent 100%),
+        radial-gradient(1px 1px at 52% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 32%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 88% 58%, rgba(255,255,255,0.45) 0%, transparent 100%),
+        radial-gradient(2px 2px at 62% 88%, rgba(99,179,237,0.35) 0%, transparent 100%),
+        radial-gradient(2px 2px at 80% 15%, rgba(246,173,85,0.4) 0%, transparent 100%);
+    }
+
+    /* Ambient orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.13;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { width: 360px; height: 360px; background: #ef4444; top: -90px; left: -70px; animation: drift 20s ease-in-out infinite alternate; }
+    .orb-2 { width: 300px; height: 300px; background: #f59e0b; bottom: -50px; right: -50px; animation: drift 24s ease-in-out infinite alternate-reverse; }
+    .orb-3 { width: 200px; height: 200px; background: #3b82f6; top: 38%; left: 58%; animation: drift 15s ease-in-out infinite alternate; }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to { transform: translate(22px,16px) scale(1.07); }
+    }
+
+    .hub-wrap {
+      position: relative;
+      z-index: 1;
+      padding-bottom: 52px;
+    }
+
+    /* Header */
+    .hub-header {
+      text-align: center;
+      padding: 52px 20px 36px;
+    }
+    .carrier-badge {
+      display: inline-block;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 5px 18px;
+      border-radius: 50px;
+      box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+    }
+    .hub-header h1 {
+      font-size: clamp(32px, 9vw, 58px);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hub-tagline {
+      font-size: clamp(13px, 4vw, 18px);
+      color: #8892b0;
+      margin-bottom: 4px;
+    }
+    .hub-sub {
+      font-size: clamp(12px, 3vw, 14px);
+      color: #f59e0b;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      max-width: 460px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+    }
+    .progress-label {
+      font-size: 12px;
+      color: #8892b0;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    .hub-divider {
+      height: 1px;
+      margin: 32px 20px;
+      background: linear-gradient(90deg, transparent, rgba(239,68,68,0.4), transparent);
+    }
+    .section-label {
+      text-align: center;
+      font-size: 12px;
+      color: #f59e0b;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    /* Drone grid */
+    .drone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 0 16px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .drone-card {
+      background: #13163d;
+      border-radius: 22px;
+      padding: 20px 12px 16px;
+      border: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(255,255,255,0.08);
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .drone-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--ac);
+      border-radius: 22px 22px 0 0;
+    }
+    .drone-card:active {
+      transform: scale(0.94);
+      opacity: 0.9;
+    }
+
+    .v-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245,158,11,0.12);
+      color: #f59e0b;
+      border: 1px solid rgba(245,158,11,0.3);
+      transition: background 0.3s, color 0.3s;
+    }
+    .v-pill.seen {
+      background: rgba(163,230,53,0.15);
+      color: #a3e635;
+      border: 1px solid rgba(163,230,53,0.35);
+    }
+    .live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      animation: blink 1.4s infinite;
+    }
+    .v-pill .live-dot { background: #f59e0b; }
+    .v-pill.seen .live-dot { background: #a3e635; }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .2; }
+    }
+
+    .d-emoji {
+      font-size: clamp(32px, 9vw, 48px);
+      line-height: 1;
+    }
+    .d-title {
+      font-size: clamp(14px, 4vw, 19px);
+      font-weight: 800;
+      color: #f0f4ff;
+      text-align: center;
+    }
+    .d-sub {
+      font-size: clamp(9px, 2.4vw, 11px);
+      color: #8892b0;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .d-range {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 50px;
+      background: rgba(255,255,255,0.07);
+      color: var(--ac);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* Info strip */
+    .info-strip {
+      max-width: 540px;
+      margin: 32px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .info-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .ic-icon { font-size: 24px; margin-bottom: 6px; }
+    .ic-title { font-size: 12px; color: #f59e0b; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .ic-text { font-size: 12px; color: #8892b0; line-height: 1.5; }
+
+    .hub-footer {
+      text-align: center;
+      padding: 32px 20px 16px;
+      color: #8892b0;
+      font-size: 12px;
+      letter-spacing: .8px;
+    }
+    .hub-footer span {
+      color: #ef4444;
+      font-weight: 600;
+    }
+
+    /* Detail sections */
+    .detail-section {
+      background: #f4f6fb;
+      margin: 24px 14px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      scroll-margin-top: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .det-head {
+      padding: 28px 20px 22px;
+      text-align: center;
+    }
+    .det-emoji {
+      font-size: clamp(50px, 13vw, 72px);
+      line-height: 1;
+    }
+    .det-head h2 {
+      font-size: clamp(20px, 6vw, 30px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.3);
+      margin-top: 8px;
+    }
+    .det-head p {
+      font-size: clamp(11px, 3vw, 14px);
+      color: rgba(255,255,255,0.85);
+      margin-top: 4px;
+    }
+
+    .det-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rng {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+      border-left: 5px solid var(--ac);
+    }
+    .rng-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #8892b0;
+      margin-bottom: 6px;
+    }
+    .rng-val {
+      font-size: clamp(15px, 4.5vw, 21px);
+      font-weight: 900;
+      color: var(--ac);
+      line-height: 1.45;
+    }
+    .rng-unit {
+      font-size: 11px;
+      color: #8892b0;
+      margin-top: 4px;
+    }
+
+    .exp-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+      border-top: 4px solid var(--ac);
+    }
+    .exp-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ac);
+      margin-bottom: 10px;
+    }
+    .exp-txt {
+      font-size: clamp(13px, 3.6vw, 15px);
+      color: #334155;
+      line-height: 1.75;
+    }
+    .exp-txt b {
+      color: #1e293b;
+    }
+
+    .hl-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .hl {
+      border-radius: 12px;
+      padding: 13px 11px;
+    }
+    .hl.hi {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+    }
+    .hl.lo {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+    }
+    .hl-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .hl.hi .hl-lbl { color: #dc2626; }
+    .hl.lo .hl-lbl { color: #2563eb; }
+    .hl-txt {
+      font-size: clamp(11px, 3vw, 13px);
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .fun {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border-radius: 16px;
+      padding: 18px 14px;
+      color: #e0e7ff;
+    }
+    .fun-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 8px;
+    }
+    .fun-txt {
+      font-size: clamp(13px, 3.4vw, 14px);
+      line-height: 1.75;
+    }
+
+    .back-top {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--ac);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      -webkit-tap-highlight-color: rgba(0,0,0,0.08);
+      transition: opacity 0.2s;
+    }
+    .back-top:active {
+      opacity: 0.8;
+    }
+  </style>
+
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="hub-wrap" id="top">
+
+  <header class="hub-header">
+    <div class="carrier-badge">🩸 CBC REPORT · COMPLETE PANEL</div>
+    <h1>Blood Lab</h1>
+    <div class="hub-tagline">Understand every parameter on your CBC report</div>
+    <div class="hub-sub">Tap any drone · simple clinical explanation</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Exploration Progress</span>
+        <span id="progressText">0 / 18 viewed</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="hub-divider"></div>
+  <div class="section-label">🔬 CBC Marker Drones (Complete Serial Order)</div>
+
+  <div class="drone-grid">
+
+    <!-- 1. WBC -->
+    <a class="drone-card" style="--ac:#3b82f6" id="card-wbc" data-id="wbc" data-target="m-wbc" role="button" tabindex="0">
+      <div class="v-pill" id="pill-wbc"><span class="live-dot"></span><span id="ps-wbc">New</span></div>
+      <div class="d-emoji">⚪</div>
+      <div class="d-title">WBC</div>
+      <div class="d-sub">Total White Blood Cells</div>
+      <div class="d-range">4,000–11,000 /µL</div>
+    </a>
+
+    <!-- 2. Neutrophils -->
+    <a class="drone-card" style="--ac:#f97316" id="card-neutrophils" data-id="neutrophils" data-target="m-neutrophils" role="button" tabindex="0">
+      <div class="v-pill" id="pill-neutrophils"><span class="live-dot"></span><span id="ps-neutrophils">New</span></div>
+      <div class="d-emoji">🟠</div>
+      <div class="d-title">Neutrophils</div>
+      <div class="d-sub">Bacteria fighters</div>
+      <div class="d-range">40–70 %</div>
+    </a>
+
+    <!-- 3. Lymphocytes -->
+    <a class="drone-card" style="--ac:#8b5cf6" id="card-lymphocytes" data-id="lymphocytes" data-target="m-lymphocytes" role="button" tabindex="0">
+      <div class="v-pill" id="pill-lymphocytes"><span class="live-dot"></span><span id="ps-lymphocytes">New</span></div>
+      <div class="d-emoji">🟣</div>
+      <div class="d-title">Lymphocytes</div>
+      <div class="d-sub">Virus & memory cells</div>
+      <div class="d-range">20–40 %</div>
+    </a>
+
+    <!-- 4. Monocytes -->
+    <a class="drone-card" style="--ac:#10b981" id="card-monocytes" data-id="monocytes" data-target="m-monocytes" role="button" tabindex="0">
+      <div class="v-pill" id="pill-monocytes"><span class="live-dot"></span><span id="ps-monocytes">New</span></div>
+      <div class="d-emoji">🟢</div>
+      <div class="d-title">Monocytes</div>
+      <div class="d-sub">Cleanup & recycling crew</div>
+      <div class="d-range">2–8 %</div>
+    </a>
+
+    <!-- 5. Eosinophils -->
+    <a class="drone-card" style="--ac:#f97316" id="card-eosinophils" data-id="eosinophils" data-target="m-eosinophils" role="button" tabindex="0">
+      <div class="v-pill" id="pill-eosinophils"><span class="live-dot"></span><span id="ps-eosinophils">New</span></div>
+      <div class="d-emoji">🦫</div>
+      <div class="d-title">Eosinophils</div>
+      <div class="d-sub">Allergy & parasite cells</div>
+      <div class="d-range">1–4 %</div>
+    </a>
+
+    <!-- 6. Basophils -->
+    <a class="drone-card" style="--ac:#8b5cf6" id="card-basophils" data-id="basophils" data-target="m-basophils" role="button" tabindex="0">
+      <div class="v-pill" id="pill-basophils"><span class="live-dot"></span><span id="ps-basophils">New</span></div>
+      <div class="d-emoji">🟦</div>
+      <div class="d-title">Basophils</div>
+      <div class="d-sub">Alarm & histamine cells</div>
+      <div class="d-range">0–1 %</div>
+    </a>
+
+    <!-- 7. RBC -->
+    <a class="drone-card" style="--ac:#ef4444" id="card-rbc" data-id="rbc" data-target="m-rbc" role="button" tabindex="0">
+      <div class="v-pill" id="pill-rbc"><span class="live-dot"></span><span id="ps-rbc">New</span></div>
+      <div class="d-emoji">🔴</div>
+      <div class="d-title">RBC</div>
+      <div class="d-sub">Red Blood Cells</div>
+      <div class="d-range">4.5–5.9 M/µL (♂) · 4.0–5.2 (♀)</div>
+    </a>
+
+    <!-- 8. Haemoglobin -->
+    <a class="drone-card" style="--ac:#06b6d4" id="card-hemoglobin" data-id="hemoglobin" data-target="m-hemoglobin" role="button" tabindex="0">
+      <div class="v-pill" id="pill-hemoglobin"><span class="live-dot"></span><span id="ps-hemoglobin">New</span></div>
+      <div class="d-emoji">🔵</div>
+      <div class="d-title">Haemoglobin</div>
+      <div class="d-sub">Hb · Oxygen carrier</div>
+      <div class="d-range">13–17 g/dL (♂) · 12–15 (♀)</div>
+    </a>
+
+    <!-- 9. HCT / PCV -->
+    <a class="drone-card" style="--ac:#14b8a6" id="card-hematocrit" data-id="hematocrit" data-target="m-hematocrit" role="button" tabindex="0">
+      <div class="v-pill" id="pill-hematocrit"><span class="live-dot"></span><span id="ps-hematocrit">New</span></div>
+      <div class="d-emoji">🧪</div>
+      <div class="d-title">HCT / PCV</div>
+      <div class="d-sub">Packed Cell Volume</div>
+      <div class="d-range">40–52 % (♂) · 36–46 (♀)</div>
+    </a>
+
+    <!-- 10. MCV -->
+    <a class="drone-card" style="--ac:#6366f1" id="card-mcv" data-id="mcv" data-target="m-mcv" role="button" tabindex="0">
+      <div class="v-pill" id="pill-mcv"><span class="live-dot"></span><span id="ps-mcv">New</span></div>
+      <div class="d-emoji">📦</div>
+      <div class="d-title">MCV</div>
+      <div class="d-sub">Mean Corpuscular Volume</div>
+      <div class="d-range">80–100 fL</div>
+    </a>
+
+    <!-- 11. MCH -->
+    <a class="drone-card" style="--ac:#ec4899" id="card-mch" data-id="mch" data-target="m-mch" role="button" tabindex="0">
+      <div class="v-pill" id="pill-mch"><span class="live-dot"></span><span id="ps-mch">New</span></div>
+      <div class="d-emoji">🩸</div>
+      <div class="d-title">MCH</div>
+      <div class="d-sub">Mean Corpuscular Hb</div>
+      <div class="d-range">27–33 pg</div>
+    </a>
+
+    <!-- 12. MCHC -->
+    <a class="drone-card" style="--ac:#0ea5e9" id="card-mchc" data-id="mchc" data-target="m-mchc" role="button" tabindex="0">
+      <div class="v-pill" id="pill-mchc"><span class="live-dot"></span><span id="ps-mchc">New</span></div>
+      <div class="d-emoji">🔬</div>
+      <div class="d-title">MCHC</div>
+      <div class="d-sub">Mean Corpuscular Hb Conc.</div>
+      <div class="d-range">32–36 g/dL</div>
+    </a>
+
+    <!-- 13. RDW -->
+    <a class="drone-card" style="--ac:#f43f5e" id="card-rdw" data-id="rdw" data-target="m-rdw" role="button" tabindex="0">
+      <div class="v-pill" id="pill-rdw"><span class="live-dot"></span><span id="ps-rdw">New</span></div>
+      <div class="d-emoji">📏</div>
+      <div class="d-title">RDW</div>
+      <div class="d-sub">Red Cell Distribution Width</div>
+      <div class="d-range">11.5–14.5 %</div>
+    </a>
+
+    <!-- 14. Platelets -->
+    <a class="drone-card" style="--ac:#eab308" id="card-platelets" data-id="platelets" data-target="m-platelets" role="button" tabindex="0">
+      <div class="v-pill" id="pill-platelets"><span class="live-dot"></span><span id="ps-platelets">New</span></div>
+      <div class="d-emoji">🟡</div>
+      <div class="d-title">Platelets</div>
+      <div class="d-sub">PLT · Clotting helpers</div>
+      <div class="d-range">1.5–4.0 Lakh/µL</div>
+    </a>
+
+    <!-- 15. MPV -->
+    <a class="drone-card" style="--ac:#d946ef" id="card-mpv" data-id="mpv" data-target="m-mpv" role="button" tabindex="0">
+      <div class="v-pill" id="pill-mpv"><span class="live-dot"></span><span id="ps-mpv">New</span></div>
+      <div class="d-emoji">📐</div>
+      <div class="d-title">MPV</div>
+      <div class="d-sub">Mean Platelet Volume</div>
+      <div class="d-range">7.5–12.0 fL</div>
+    </a>
+
+    <!-- 16. PDW -->
+    <a class="drone-card" style="--ac:#a855f7" id="card-pdw" data-id="pdw" data-target="m-pdw" role="button" tabindex="0">
+      <div class="v-pill" id="pill-pdw"><span class="live-dot"></span><span id="ps-pdw">New</span></div>
+      <div class="d-emoji">📊</div>
+      <div class="d-title">PDW</div>
+      <div class="d-sub">Platelet Distribution Width</div>
+      <div class="d-range">9.0–17.0 %</div>
+    </a>
+
+    <!-- 17. Absolute Neutrophils -->
+    <a class="drone-card" style="--ac:#ea580c" id="card-abs-neutro" data-id="abs-neutro" data-target="m-abs-neutro" role="button" tabindex="0">
+      <div class="v-pill" id="pill-abs-neutro"><span class="live-dot"></span><span id="ps-abs-neutro">New</span></div>
+      <div class="d-emoji">🟧</div>
+      <div class="d-title">Abs. Neutrophils</div>
+      <div class="d-sub">Absolute neutrophil count</div>
+      <div class="d-range">2,000–7,000 /µL</div>
+    </a>
+
+    <!-- 18. Absolute Lymphocytes -->
+    <a class="drone-card" style="--ac:#7c3aed" id="card-abs-lymph" data-id="abs-lymph" data-target="m-abs-lymph" role="button" tabindex="0">
+      <div class="v-pill" id="pill-abs-lymph"><span class="live-dot"></span><span id="ps-abs-lymph">New</span></div>
+      <div class="d-emoji">🟪</div>
+      <div class="d-title">Abs. Lymphocytes</div>
+      <div class="d-sub">Absolute lymphocyte count</div>
+      <div class="d-range">1,000–4,000 /µL</div>
+    </a>
+
+  </div><!-- /drone-grid -->
+
+  <div class="info-strip">
+    <div class="info-card">
+      <div class="ic-icon">🩺</div>
+      <div class="ic-title">Clinical Insight</div>
+      <div class="ic-text">Each marker explains why it rises or falls in simple, everyday language.</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">📋</div>
+      <div class="ic-title">Serial Order</div>
+      <div class="ic-text">Arranged as usually seen in a lab report: WBC, differential, RBC, indices, platelets.</div>
+    </div>
+  </div>
+
+  <div class="hub-footer">CBC Launcher · <span>Tap a drone to learn 📚</span></div>
+
+</div><!-- /hub-wrap -->
+
+
+<!-- ════════════════════════════════════════════════
+     DETAIL BLOCKS (18 markers)
+════════════════════════════════════════════════ -->
+
+<!-- 1. WBC -->
+<div id="m-wbc" class="detail-section" style="--ac:#3b82f6">
+  <div class="det-head" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6,#93c5fd)">
+    <div class="det-emoji">⚪</div>
+    <h2>WBC — White Blood Cells</h2>
+    <p>Total Leucocyte Count (TLC) · 4,000–11,000 /µL</p>
+  </div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">4,000 – 11,000 /µL</div><div class="rng-unit">Total leucocyte count</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">WBCs are your body's <b>defence army</b>. They patrol the bloodstream looking for invaders — bacteria, viruses, fungi — and destroy them.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH (Leukocytosis)</div><div class="hl-txt">More soldiers produced — often signals <b>infection or inflammation</b>.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW (Leukopenia)</div><div class="hl-txt">Army weakened. Seen in viral illness, flu, dengue, or chemotherapy.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">For every 1 WBC, there are roughly <b>700 RBCs</b>. But each WBC can engulf entire bacteria on its own.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 2. NEUTROPHILS -->
+<div id="m-neutrophils" class="detail-section" style="--ac:#f97316">
+  <div class="det-head" style="background:linear-gradient(135deg,#c2410c,#f97316,#fdba74)"><div class="det-emoji">🟠</div><h2>Neutrophils</h2><p>Differential Count · Normal: 40–70%</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">40 – 70 %</div><div class="rng-unit">Of total WBC count</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Neutrophils are the <b>frontline infantry soldiers</b>. They are first to rush to bacterial infection and <b>engulf bacteria</b> like pac-man.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Classic sign of <b>bacterial infection</b> — strep throat, pneumonia.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Depleted defenders. After viral illness or chemotherapy.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Neutrophils live only <b>6–8 hours</b>. They are one-use soldiers, replaced immediately by bone marrow.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 3. LYMPHOCYTES -->
+<div id="m-lymphocytes" class="detail-section" style="--ac:#8b5cf6">
+  <div class="det-head" style="background:linear-gradient(135deg,#5b21b6,#8b5cf6,#c4b5fd)"><div class="det-emoji">🟣</div><h2>Lymphocytes</h2><p>Differential Count · Normal: 20–40%</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">20 – 40 %</div><div class="rng-unit">Of total WBC count</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Lymphocytes are <b>intelligence & memory officers</b>. They specialise in viruses and <b>remember past enemies</b> — the basis of vaccines.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Typically <b>viral infections</b> — COVID-19, flu, dengue.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Immune memory weak. Stress, steroids, HIV.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Some memory lymphocytes live for <b>decades</b>, keeping a record of every past infection.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 4. MONOCYTES (NEW) -->
+<div id="m-monocytes" class="detail-section" style="--ac:#10b981">
+  <div class="det-head" style="background:linear-gradient(135deg,#065f46,#10b981,#6ee7b7)"><div class="det-emoji">🟢</div><h2>Monocytes</h2><p>Differential Count · Normal: 2–8%</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">2 – 8 %</div><div class="rng-unit">Of total WBC count</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Monocytes are the <b>cleanup and recycling crew</b>. They swallow dead cells, debris, and pathogens. Outside the blood, they become <b>macrophages</b> — the "big eaters" that also alert the immune system.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH (Monocytosis)</div><div class="hl-txt">Seen in <b>chronic infections</b> like TB, certain bacterial infections, and recovery from acute illness.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Rarely clinically significant alone. Can drop with steroid therapy or bone marrow issues.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Monocytes are like the <b>street sweepers</b> that follow a parade. After neutrophils finish fighting, monocytes arrive to clean up the battlefield.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 5. EOSINOPHILS -->
+<div id="m-eosinophils" class="detail-section" style="--ac:#f97316">
+  <div class="det-head" style="background:linear-gradient(135deg,#7c2d12,#f97316,#fed7aa)"><div class="det-emoji">🦫</div><h2>Eosinophils</h2><p>Differential Count · Normal: 1–4%</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">1 – 4 %</div><div class="rng-unit">Of total WBC count</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Eosinophils are <b>parasite-hunting specialists</b>. They also play a key role in allergic reactions.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH (Eosinophilia)</div><div class="hl-txt"><b>Allergies, asthma, or worms.</b> Think "worms and wheezes".</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Usually not significant. Steroids can lower them temporarily.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">A travel history abroad can be a big clue when eosinophils are high — suspect parasites like roundworm or hookworm.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 6. BASOPHILS -->
+<div id="m-basophils" class="detail-section" style="--ac:#8b5cf6">
+  <div class="det-head" style="background:linear-gradient(135deg,#4c1d95,#8b5cf6,#ddd6fe)"><div class="det-emoji">🟦</div><h2>Basophils</h2><p>Differential Count · Normal: 0–1%</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">0 – 1 %</div><div class="rng-unit">Rarest WBC in blood</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Basophils are <b>alarm-bell ringers</b>. They release <b>histamine</b> — causing itching, redness, swelling during allergies.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Allergies, chronic inflammation, or certain blood cancers (CML).</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Usually not dangerous. May drop during acute allergic reactions.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Basophils make up <b>less than 1%</b> of WBCs. In 100 WBCs on a slide, you might not see a single one.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 7. RBC -->
+<div id="m-rbc" class="detail-section" style="--ac:#ef4444">
+  <div class="det-head" style="background:linear-gradient(135deg,#991b1b,#ef4444,#fca5a5)"><div class="det-emoji">🔴</div><h2>RBC — Red Blood Cells</h2><p>Men: 4.5–5.9 · Women: 4.0–5.2 Million/µL</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">Men: 4.5–5.9 M/µL<br>Women: 4.0–5.2 M/µL</div><div class="rng-unit">Values may vary between labs</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">RBCs are tiny <b>disc-shaped delivery vehicles</b> carrying oxygen from lungs to every cell. Round trip in about <b>20 seconds</b>.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Thick blood, clot risk. Dehydration, high altitude, smoking.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW (Anaemia)</div><div class="hl-txt">Tiredness, pallor. Iron deficiency, blood loss, bone marrow issues.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">A single RBC survives ~120 days. Bone marrow makes <b>2 million new RBCs every second</b>.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 8. HAEMOGLOBIN -->
+<div id="m-hemoglobin" class="detail-section" style="--ac:#06b6d4">
+  <div class="det-head" style="background:linear-gradient(135deg,#0e7490,#06b6d4,#67e8f9)"><div class="det-emoji">🔵</div><h2>Haemoglobin (Hb)</h2><p>Men: 13–17 g/dL · Women: 12–16 g/dL</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">Men: 13–17 g/dL<br>Women: 12–16 g/dL</div><div class="rng-unit">May vary slightly between labs</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Haemoglobin is the <b>iron-rich protein inside RBCs</b> that grabs oxygen. Iron is its fuel — low iron = low Hb = anaemia.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Smokers, high altitude, dehydration. Thicker blood.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Most common cause of anaemia. Weakness, breathlessness, pallor.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Quick check: <b>PCV ≈ 3 × Hb</b>. If Hb=14, expected PCV≈42%. Mismatch = clue to abnormal RBC size.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 9. HCT -->
+<div id="m-hematocrit" class="detail-section" style="--ac:#14b8a6">
+  <div class="det-head" style="background:linear-gradient(135deg,#0f766e,#14b8a6,#5eead4)"><div class="det-emoji">🧪</div><h2>HCT — Haematocrit / PCV</h2><p>Men: 40–52% · Women: 36–48%</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">Men: 40–52%<br>Women: 36–48%</div><div class="rng-unit">Packed Cell Volume</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">HCT is the <b>percentage of blood that is RBCs</b>. Spin a tube of blood — the red sediment at bottom is the PCV.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Thick like jam. Dehydration or excess RBC production. Clot risk.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Watery blood, less oxygen. Anaemia or blood loss.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">HCT and Hb always move together. Fewer RBCs = lower Hb = lower packed cell volume.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 10. MCV -->
+<div id="m-mcv" class="detail-section" style="--ac:#6366f1">
+  <div class="det-head" style="background:linear-gradient(135deg,#3730a3,#6366f1,#a5b4fc)"><div class="det-emoji">📦</div><h2>MCV — Mean Corpuscular Volume</h2><p>Normal: 80–100 fL · Average RBC size</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">80 – 100 fL</div><div class="rng-unit">fL = femtolitres</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">MCV measures the <b>average size of your RBCs</b>. Too big or too small means they can't deliver oxygen properly.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH (Macrocytic)</div><div class="hl-txt">Large RBCs. Classic in <b>Vitamin B12 or folate deficiency</b>.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW (Microcytic)</div><div class="hl-txt">Small RBCs. Usually <b>iron deficiency anaemia</b>.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Low MCV = think iron. High MCV = think B12/folate. Normal MCV with low Hb = think chronic disease.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 11. MCH -->
+<div id="m-mch" class="detail-section" style="--ac:#ec4899">
+  <div class="det-head" style="background:linear-gradient(135deg,#9d174d,#ec4899,#f9a8d4)"><div class="det-emoji">🩸</div><h2>MCH — Mean Corpuscular Hb</h2><p>Normal: 27–33 pg · Hb amount per RBC</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">27 – 33 pg</div><div class="rng-unit">pg = picograms</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">MCH tells you <b>how much haemoglobin is inside each RBC</b>. If MCV is van size, MCH is how full the van is.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">More Hb per cell — often with large cells (high MCV). B12/folate deficiency.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt"><b>Iron deficiency</b> — small, pale, underfilled RBCs.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">MCH and MCV usually change together. Both low = iron deficiency likely. Both high = B12/folate likely.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 12. MCHC -->
+<div id="m-mchc" class="detail-section" style="--ac:#0ea5e9">
+  <div class="det-head" style="background:linear-gradient(135deg,#075985,#0ea5e9,#7dd3fc)"><div class="det-emoji">🔬</div><h2>MCHC</h2><p>Mean Corpuscular Hb Concentration · 32–36 g/dL</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">32 – 36 g/dL</div><div class="rng-unit">Hb concentration inside RBC</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">MCHC measures <b>how densely packed Hb is</b> within the RBC. Pale RBCs under microscope = low MCHC.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Rare. Hereditary spherocytosis (round, dense cells) or severe dehydration.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">RBCs look <b>pale</b> (hypochromic). Most common in iron-deficiency anaemia.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">MCHC is <b>very stable</b> — barely changes with dehydration. Used to cross-check other values and spot lab errors.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 13. RDW (NEW) -->
+<div id="m-rdw" class="detail-section" style="--ac:#f43f5e">
+  <div class="det-head" style="background:linear-gradient(135deg,#9f1239,#f43f5e,#fda4af)"><div class="det-emoji">📏</div><h2>RDW — Red Cell Distribution Width</h2><p>Normal: 11.5–14.5 %</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">11.5 – 14.5 %</div><div class="rng-unit">Measures variation in RBC size</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">RDW tells you if your RBCs are <b>all the same size or mixed</b>. A high RDW means there is a big variation — some cells are small, some large. It's like checking if all your delivery vans are uniform or a mix of mini-vans and trucks.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH (Anisocytosis)</div><div class="hl-txt">RBCs vary greatly in size. Seen in <b>iron deficiency, B12/folate deficiency</b>, or after blood transfusion.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Usually not clinically significant. Indicates uniform RBC size.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">RDW is often the <b>first clue</b> of iron deficiency anaemia — it rises even before MCV drops. Doctors call it the "early warning flag".</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 14. PLATELETS -->
+<div id="m-platelets" class="detail-section" style="--ac:#eab308">
+  <div class="det-head" style="background:linear-gradient(135deg,#854d0e,#eab308,#fde68a)"><div class="det-emoji">🟡</div><h2>Platelets (PLT)</h2><p>1.5–4.0 Lakh/µL · (150,000–400,000)</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">1.5 – 4.0 Lakh/µL</div><div class="rng-unit">150,000 – 400,000 per µL</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">Platelets are <b>first-aid patch workers</b>. Tiny cell fragments that rush to a cut and <b>form a plug</b> to stop bleeding.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Too many patch workers. Post-surgery, iron deficiency, inflammation.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Bleeding risk. Classic in <b>dengue</b>. Below 20,000/µL seek urgent care.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Platelets live only <b>8–10 days</b>. Megakaryocytes shed them like shaking crumbs off a sponge.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 15. MPV (NEW) -->
+<div id="m-mpv" class="detail-section" style="--ac:#d946ef">
+  <div class="det-head" style="background:linear-gradient(135deg,#86198f,#d946ef,#f0abfc)"><div class="det-emoji">📐</div><h2>MPV — Mean Platelet Volume</h2><p>Normal: 7.5–12.0 fL</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">7.5 – 12.0 fL</div><div class="rng-unit">Average size of platelets</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">MPV measures the <b>average size of your platelets</b>. Larger platelets are generally younger and more active — like fresh, eager recruits. Smaller platelets are older.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Bone marrow is making <b>young, large platelets</b> rapidly. Seen when platelets are being destroyed (like in ITP) or after blood loss.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Older, smaller platelets. Can indicate bone marrow production issues.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">MPV and platelet count often move in opposite directions. If platelets are low but MPV is high, the marrow is working hard to replace them — a good sign.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 16. PDW (NEW) -->
+<div id="m-pdw" class="detail-section" style="--ac:#a855f7">
+  <div class="det-head" style="background:linear-gradient(135deg,#6b21a8,#a855f7,#d8b4fe)"><div class="det-emoji">📊</div><h2>PDW — Platelet Distribution Width</h2><p>Normal: 9.0–17.0 %</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">9.0 – 17.0 %</div><div class="rng-unit">Variation in platelet size</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">PDW shows <b>how much your platelets vary in size</b>. A high PDW means the platelet population is a mix of large young ones and small old ones — like RDW but for platelets.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Bone marrow releasing platelets of <b>different sizes</b> rapidly. Seen in reactive conditions or platelet destruction.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW</div><div class="hl-txt">Uniform platelet size. Usually normal; not clinically significant alone.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">PDW and MPV are often interpreted together. High MPV + high PDW = active platelet production. It's the platelet version of RDW.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 17. ABSOLUTE NEUTROPHILS (NEW) -->
+<div id="m-abs-neutro" class="detail-section" style="--ac:#ea580c">
+  <div class="det-head" style="background:linear-gradient(135deg,#9a3412,#ea580c,#fdba74)"><div class="det-emoji">🟧</div><h2>Absolute Neutrophil Count (ANC)</h2><p>Normal: 2,000–7,000 /µL</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">2,000 – 7,000 /µL</div><div class="rng-unit">Calculated: WBC × Neutrophil %</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">ANC is the <b>actual number of neutrophils</b> in a given volume of blood, not just the percentage. It's a more accurate measure of your body's ability to fight bacterial infections.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Strong bacterial response. Body is actively fighting infection.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW (Neutropenia)</div><div class="hl-txt"><b>Below 1,500 = caution.</b> Below 500 = severe risk of infection. Common after chemotherapy.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">Oncologists watch ANC closely. <b>ANC below 500</b> is called "severe neutropenia" — patients may need protective isolation to avoid infections.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- 18. ABSOLUTE LYMPHOCYTES (NEW) -->
+<div id="m-abs-lymph" class="detail-section" style="--ac:#7c3aed">
+  <div class="det-head" style="background:linear-gradient(135deg,#5b21b6,#7c3aed,#c4b5fd)"><div class="det-emoji">🟪</div><h2>Absolute Lymphocyte Count (ALC)</h2><p>Normal: 1,000–4,000 /µL</p></div>
+  <div class="det-body">
+    <div class="rng"><div class="rng-lbl">Normal Range</div><div class="rng-val">1,000 – 4,000 /µL</div><div class="rng-unit">Calculated: WBC × Lymphocyte %</div></div>
+    <div class="exp-card"><div class="exp-lbl">🔬 What is it?</div><div class="exp-txt">ALC is the <b>actual number of lymphocytes</b> per microlitre. It gives a clearer picture of your viral defence capability than percentage alone.</div></div>
+    <div class="exp-card"><div class="exp-lbl">📊 High or Low?</div><div class="hl-row"><div class="hl hi"><div class="hl-lbl">⬆ HIGH</div><div class="hl-txt">Viral infection response. Special forces are actively deployed.</div></div><div class="hl lo"><div class="hl-lbl">⬇ LOW (Lymphopenia)</div><div class="hl-txt">Immune suppression. Seen in severe stress, steroid use, HIV, or early COVID-19.</div></div></div></div>
+    <div class="fun"><div class="fun-lbl">💡 Did You Know?</div><div class="fun-txt">In COVID-19, a <b>low ALC</b> on admission was often a predictor of more severe disease. Doctors track it to monitor recovery.</div></div>
+  </div>
+  <a class="back-top" href="#top">↑ Back to Fleet</a>
+</div>
+
+<!-- FOOTER -->
+<footer class="hub-footer" style="position:relative;z-index:1;">
+  CBC Launcher · <span style="color:#ef4444;font-weight:600;">Complete 18-marker panel 📚</span><br>
+  <span style="font-size:11px;margin-top:4px;display:block;">For education only · Always consult your doctor</span>
+</footer>
+
+<script>
+  /* ── State ── */
+  const seen  = {};
+  const total = 18;
+
+  /* ── Mark a card as seen ── */
+  function mark(id) {
+    if (seen[id]) return;
+    seen[id] = true;
+
+    const pill = document.getElementById('pill-' + id);
+    const ps   = document.getElementById('ps-'   + id);
+    if (pill) pill.className = 'v-pill seen';
+    if (ps)   ps.textContent = 'Seen';
+
+    const count = Object.keys(seen).length;
+    document.getElementById('progressText').textContent = count + ' / ' + total + ' viewed';
+    document.getElementById('progressFill').style.width = (count / total * 100) + '%';
+  }
+
+  /* ── Tap handler: let press animation breathe before scroll ── */
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.drone-card[data-id]').forEach(card => {
+      card.addEventListener('click', e => {
+        e.preventDefault();
+        const id     = card.dataset.id;
+        const target = card.dataset.target;
+        mark(id);
+        setTimeout(() => {
+          const el = document.getElementById(target);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
+      });
+    });
+  });
+
+  /* ── Service Worker ── */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+</body>
+</html>
